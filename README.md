@@ -2,13 +2,17 @@
 
 A fighting game where the big AI companies are cartoon pets, and they fight on top of a giant park bench.
 
-![Three short fights: a crab against an octopus, a llama against a cat, and a duck against a raccoon](docs/fight.gif)
+[![Three short fights: a crab against an octopus, a llama against a cat, and a duck against a raccoon](docs/fight.gif)](https://rahultej156.github.io/benchmark-brawl/)
+
+**[Play it now](https://rahultej156.github.io/benchmark-brawl/)**
 
 I built it with [Claude Code](https://claude.com/claude-code), starting from one sentence. I use Claude every day, and this is one of the ideas I made with it. [How it was built](#how-i-built-it-with-claude) is below.
 
 ## Play it
 
-There is nothing to install.
+**[Play it in your browser](https://rahultej156.github.io/benchmark-brawl/)**. There is nothing to install, and it works on phones too.
+
+To keep your own copy:
 
 1. Click the green **Code** button on this page, then **Download ZIP**.
 2. Unzip the folder.
