@@ -1,0 +1,1015 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Benchmark brawl</title>
+    <meta
+      name="claude:search"
+      content="A two-dimensional fighting game where cartoon pets stand in for big AI companies and models: a crab, an octopus, monkeys, a raccoon, a llama, a whale, a cat and a duck. They fight on top of a giant park bench. Play against the computer, with a friend on one keyboard, in a tournament, or just watch. Works with keyboard or touch. Similar to Street Fighter or Smash Bros, bright cartoon look."
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Figtree:wght@500;700;800&display=swap"
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        --paint: #c5301f;
+        --deep: #8f1d11;
+        --ink: #0d2c36;
+        --leaf: #ffcb2e;
+        --sky: #8fe6ef;
+        --big: 'Bagel Fat One', 'Arial Rounded MT Bold', system-ui, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        background: var(--ink);
+        color: #fff;
+        font:
+          500 16px/1.45 Figtree,
+          system-ui,
+          sans-serif;
+        overflow: hidden;
+        -webkit-tap-highlight-color: transparent;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        border: 0;
+        background: none;
+        padding: 0;
+      }
+      :focus-visible {
+        outline: 3px solid #fff;
+        outline-offset: 3px;
+      }
+      #app {
+        position: relative;
+        height: 100%;
+        overflow: hidden;
+      }
+      #cv {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        outline: 0;
+      }
+
+      /* choose screen: the panel is the front of the bench */
+      #home {
+        position: absolute;
+        inset: 0;
+        overflow-y: auto;
+        display: grid;
+        grid-template-rows: auto minmax(170px, 1fr) auto;
+      }
+      #home header {
+        padding: clamp(14px, 2.6vh, 28px) max(16px, 3vw) 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+      }
+      h1 {
+        font: 400 clamp(38px, 6.4vw, 76px) / 0.95 var(--big);
+        margin: 0;
+        color: #fff;
+        text-shadow:
+          0 0.055em 0 var(--ink),
+          0 0 0.12em rgba(13, 44, 54, 0.45);
+      }
+      .round {
+        flex: none;
+        height: 44px;
+        min-width: 44px;
+        padding: 0 16px;
+        border-radius: 22px;
+        background: var(--ink);
+        font-weight: 700;
+        white-space: nowrap;
+        display: inline-grid;
+        place-items: center;
+      }
+      .round:hover {
+        background: #17495a;
+      }
+      .tools {
+        display: flex;
+        gap: 8px;
+        flex: none;
+      }
+      #panel {
+        background: var(--paint);
+        border-top: 6px solid var(--deep);
+        padding: 16px max(16px, 3vw) 14px;
+        transition: background 0.3s;
+      }
+      #pickers {
+        max-width: 1240px;
+        margin: auto;
+        display: grid;
+        grid-template-columns: minmax(0, 250px) minmax(0, 1fr) minmax(0, 250px);
+        gap: 22px;
+        align-items: start;
+      }
+      .slot {
+        text-align: left;
+        display: grid;
+        gap: 2px;
+        width: 100%;
+        align-content: start;
+        border-radius: 14px;
+        padding: 12px 14px;
+        background: var(--deep);
+        border: 3px solid transparent;
+        min-height: 100%;
+      }
+      #slot1 {
+        text-align: right;
+      }
+      .slot[aria-pressed='true'] {
+        border-color: var(--c);
+      }
+      .slot b {
+        font: 400 28px/1.05 var(--big);
+      }
+      .slot .who {
+        font-weight: 800;
+        color: var(--c);
+      }
+      .slot .mv {
+        font-size: 14px;
+        line-height: 1.3;
+        margin-top: 5px;
+      }
+      .slot .mv strong {
+        display: block;
+        font-weight: 800;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 3px 9px;
+        align-items: center;
+        font-size: 13px;
+        margin-top: 8px;
+        text-align: left;
+      }
+      .stats i {
+        height: 8px;
+        border-radius: 4px;
+        background: rgba(255, 255, 255, 0.22);
+        overflow: hidden;
+      }
+      .stats i::after {
+        content: '';
+        display: block;
+        height: 100%;
+        width: var(--v);
+        background: var(--c);
+        border-radius: 4px;
+      }
+      #tags {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 9px 8px;
+        padding-top: 8px;
+        justify-items: center;
+      }
+      .tag {
+        display: grid;
+        justify-items: center;
+        gap: 3px;
+        width: 100%;
+        position: relative;
+        border-radius: 14px;
+        padding-top: 2px;
+      }
+      .tag .disc {
+        position: relative;
+        width: min(84px, calc(100% - 10px));
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: var(--bg);
+        box-shadow: 0 0 0 4px var(--ink);
+        display: block;
+        transition: transform 0.12s;
+      }
+      .tag canvas {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        display: block;
+      }
+      .tag .disc::before {
+        content: '';
+        position: absolute;
+        left: 50%;
+        top: -9px;
+        width: 18px;
+        height: 18px;
+        margin-left: -9px;
+        border-radius: 50%;
+        border: 5px solid var(--ink);
+        background: var(--paint);
+        z-index: -1;
+      }
+      .tag .disc::after {
+        content: '';
+        position: absolute;
+        inset: -8px;
+        border-radius: 50%;
+        border: 4px solid transparent;
+      }
+      .tag .star {
+        position: absolute;
+        right: -7px;
+        bottom: -5px;
+        width: 30px;
+        height: 30px;
+        fill: var(--leaf);
+        stroke: var(--ink);
+        stroke-width: 2.5;
+        stroke-linejoin: round;
+        z-index: 1;
+      }
+      #tags.nine {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+      .note a {
+        color: inherit;
+        font-weight: 800;
+      }
+      .tag:hover .disc {
+        transform: rotate(-5deg);
+      }
+      .tag.p0 .disc::after {
+        border-color: var(--leaf);
+      }
+      .tag.p1 .disc::after {
+        border-color: var(--sky);
+      }
+      .tag.p0.p1 .disc::after {
+        border-color: var(--leaf) var(--sky) var(--sky) var(--leaf);
+      }
+      .tag b {
+        font-weight: 800;
+        font-size: 15px;
+        line-height: 1.15;
+        margin-top: 7px;
+      }
+      .tag small {
+        font-size: 13px;
+        line-height: 1.2;
+        opacity: 0.92;
+      }
+      #opts {
+        max-width: 1240px;
+        margin: 16px auto 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 14px;
+        align-items: end;
+      }
+      fieldset {
+        border: 0;
+        margin: 0;
+        padding: 0;
+      }
+      legend {
+        font-weight: 700;
+        font-size: 14px;
+        padding: 0;
+        margin-bottom: 5px;
+      }
+      .seg {
+        display: flex;
+        background: var(--deep);
+        border-radius: 12px;
+        padding: 4px;
+      }
+      .seg label {
+        position: relative;
+        flex: 1 1 auto;
+      }
+      .seg input {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+        font-size: 16px;
+      }
+      .seg span {
+        display: grid;
+        place-items: center;
+        min-height: 38px;
+        padding: 0 clamp(8px, 1vw, 14px);
+        border-radius: 9px;
+        font-weight: 700;
+        font-size: 15px;
+        white-space: nowrap;
+        text-align: center;
+      }
+      .seg input:checked + span {
+        background: #fff;
+        color: var(--ink);
+      }
+      .seg input:focus-visible + span {
+        outline: 3px solid #fff;
+        outline-offset: 2px;
+      }
+      .go {
+        margin-left: auto;
+        font: 400 30px/1 var(--big);
+        background: var(--leaf);
+        color: var(--ink);
+        border-radius: 16px;
+        padding: 0 clamp(24px, 3vw, 44px);
+        height: 58px;
+        box-shadow: 0 6px 0 var(--ink);
+      }
+      .go:hover {
+        background: #ffd95f;
+      }
+      .go:active {
+        transform: translateY(4px);
+        box-shadow: 0 2px 0 var(--ink);
+      }
+      .note {
+        max-width: 1240px;
+        margin: 14px auto 0;
+        font-size: 13px;
+        line-height: 1.4;
+      }
+      .touch .keys-only {
+        display: none;
+      }
+
+      /* fight screen */
+      #hud {
+        position: absolute;
+        inset: 0 0 auto;
+        padding: 12px max(12px, 2vw);
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        gap: clamp(8px, 1.6vw, 22px);
+        pointer-events: none;
+      }
+      .side {
+        display: grid;
+        gap: 5px;
+        align-content: start;
+      }
+      .side.b {
+        direction: rtl;
+      }
+      .side > * {
+        direction: ltr;
+      }
+      .nm {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        font: 400 clamp(17px, 2.4vw, 26px) / 1.1 var(--big);
+        text-shadow:
+          0 2px 0 var(--ink),
+          0 0 6px rgba(13, 44, 54, 0.7);
+      }
+      .side.b .nm {
+        flex-direction: row-reverse;
+      }
+      .nm span:first-child {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .marks {
+        display: flex;
+        gap: 5px;
+        flex: none;
+      }
+      .marks i {
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        border: 3px solid var(--ink);
+        background: rgba(255, 255, 255, 0.4);
+      }
+      .marks i.on {
+        background: var(--leaf);
+      }
+      .hp {
+        height: 26px;
+        border-radius: 8px;
+        border: 4px solid var(--ink);
+        background: #5b2620;
+        position: relative;
+        overflow: hidden;
+      }
+      .hp i,
+      .en i {
+        position: absolute;
+        inset: 0;
+        transform-origin: right;
+      }
+      .b .hp i,
+      .b .en i {
+        transform-origin: left;
+      }
+      .hp .lag {
+        background: #ff6a52;
+      }
+      .hp .now {
+        background: #fff;
+      }
+      .hp .now.low {
+        background: var(--leaf);
+      }
+      .enrow {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        font-weight: 800;
+        text-shadow:
+          0 1px 3px var(--ink),
+          0 0 3px var(--ink);
+      }
+      .side.b .enrow {
+        flex-direction: row-reverse;
+      }
+      .en {
+        flex: 0 1 220px;
+        height: 15px;
+        border-radius: 6px;
+        border: 3px solid var(--ink);
+        background: #28515e;
+        position: relative;
+        overflow: hidden;
+        margin-left: auto;
+      }
+      .side.b .en {
+        margin: 0 auto 0 0;
+      }
+      .en i {
+        background: var(--c);
+      }
+      .en.full i {
+        background: #fff;
+        animation: full 0.5s infinite alternate;
+      }
+      @keyframes full {
+        to {
+          background: var(--leaf);
+        }
+      }
+      .mid {
+        display: grid;
+        justify-items: center;
+        gap: 6px;
+        align-content: start;
+      }
+      #clock {
+        font: 400 clamp(30px, 4.6vw, 48px) / 1 var(--big);
+        min-width: 1.5em;
+        text-align: center;
+        background: var(--ink);
+        border-radius: 12px;
+        padding: 5px 8px;
+      }
+      #clock.low {
+        background: var(--paint);
+      }
+      .mid .round {
+        pointer-events: auto;
+        height: 44px;
+        font-size: 14px;
+        padding: 0 13px;
+      }
+      #banner {
+        position: absolute;
+        inset: 26% 0 auto;
+        text-align: center;
+        font: 400 clamp(46px, 10vw, 124px) / 0.95 var(--big);
+        text-shadow:
+          0 0.05em 0 var(--ink),
+          0 0 0.14em rgba(13, 44, 54, 0.6);
+        pointer-events: none;
+        padding: 0 12px;
+      }
+      #banner small {
+        display: block;
+        font-size: 0.34em;
+        line-height: 1.2;
+        margin-top: 0.25em;
+      }
+      #banner.pop {
+        animation: pop 0.3s cubic-bezier(0.2, 1.6, 0.4, 1);
+      }
+      @keyframes pop {
+        from {
+          transform: scale(1.7);
+          opacity: 0;
+        }
+      }
+      #hint {
+        position: absolute;
+        inset: auto 0 10px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px 26px;
+        padding: 0 12px;
+        font-size: 14px;
+        font-weight: 700;
+        pointer-events: none;
+        text-shadow:
+          0 1px 3px var(--ink),
+          0 0 5px var(--ink);
+      }
+      #hint span {
+        display: inline-flex;
+        gap: 5px;
+        align-items: center;
+        margin: 0 7px;
+      }
+      kbd {
+        font:
+          800 13px/1 Figtree,
+          sans-serif;
+        background: #fff;
+        color: var(--ink);
+        border-radius: 5px;
+        padding: 5px 7px;
+        box-shadow: 0 2px 0 var(--ink);
+        text-shadow: none;
+        min-width: 24px;
+        text-align: center;
+        display: inline-block;
+      }
+      #pad {
+        position: absolute;
+        inset: auto 0 0;
+        padding: 10px 12px max(14px, env(safe-area-inset-bottom));
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+        gap: 10px;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      #pad div {
+        display: grid;
+        gap: 8px;
+        touch-action: none;
+      }
+      #pad .mvs {
+        grid-template-columns: repeat(2, clamp(56px, 16vw, 76px));
+      }
+      #pad .hit {
+        grid-template-columns: repeat(2, clamp(70px, 20vw, 92px));
+      }
+      #pad button {
+        height: 58px;
+        border-radius: 16px;
+        background: rgba(13, 44, 54, 0.82);
+        border: 3px solid rgba(255, 255, 255, 0.75);
+        font-weight: 800;
+        font-size: 15px;
+        touch-action: none;
+      }
+      #pad button.on {
+        background: #fff;
+        color: var(--ink);
+      }
+      #pad .hit button:nth-child(-n + 2) {
+        border-color: var(--leaf);
+      }
+
+      /* sheets */
+      .sheet {
+        position: absolute;
+        inset: 0;
+        background: rgba(13, 44, 54, 0.62);
+        display: grid;
+        place-items: center;
+        padding: 16px;
+        overflow: auto;
+      }
+      .card {
+        background: #fff;
+        color: var(--ink);
+        border-radius: 22px;
+        border: 6px solid var(--ink);
+        padding: 22px 24px 24px;
+        width: min(560px, 100%);
+      }
+      .card h2 {
+        font: 400 40px/1 var(--big);
+        margin: 0 0 8px;
+      }
+      .card p {
+        margin: 0 0 14px;
+      }
+      .acts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 18px;
+      }
+      .acts button {
+        min-height: 50px;
+        padding: 0 20px;
+        border-radius: 13px;
+        font-weight: 800;
+        background: #d9e8ea;
+      }
+      .acts button:hover {
+        background: #c5dbde;
+      }
+      .acts .main {
+        background: var(--leaf);
+      }
+      .acts .main:hover {
+        background: #ffd95f;
+      }
+      .card :focus-visible {
+        outline-color: var(--paint);
+      }
+      .card table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 15px;
+      }
+      .card th {
+        text-align: left;
+        font-weight: 800;
+        padding: 6px 8px 6px 0;
+      }
+      .card td {
+        padding: 5px 8px 5px 0;
+        border-top: 2px solid #d9e8ea;
+      }
+      .card kbd {
+        background: var(--ink);
+        color: #fff;
+        box-shadow: none;
+      }
+      .card ul {
+        margin: 14px 0 0;
+        padding-left: 20px;
+      }
+      #end .card {
+        display: grid;
+        grid-template-columns: 190px minmax(0, 1fr);
+        gap: 20px;
+        align-items: center;
+      }
+      #end canvas {
+        width: 100%;
+        aspect-ratio: 1;
+        border-radius: 50%;
+      }
+      #path {
+        display: flex;
+        gap: 5px;
+        flex-wrap: wrap;
+        margin-top: 4px;
+      }
+      #path i {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #d9e8ea;
+        border: 3px solid var(--ink);
+      }
+      #path i.on {
+        background: var(--leaf);
+      }
+
+      @media (max-width: 900px) {
+        #pickers {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 14px 10px;
+        }
+        #tags {
+          grid-column: 1/-1;
+          grid-row: 2;
+          grid-template-columns: repeat(8, minmax(0, 1fr));
+          gap: 8px;
+        }
+        #tags.nine {
+          grid-template-columns: repeat(9, minmax(0, 1fr));
+        }
+        .tag small {
+          display: none;
+        }
+        .tag b {
+          font-size: 13px;
+          text-align: center;
+        }
+        .tag .disc {
+          width: min(76px, calc(100% - 8px));
+        }
+        .slot .mv span {
+          display: none;
+        }
+        .slot b {
+          font-size: 24px;
+        }
+        .slot {
+          padding: 9px 12px;
+        }
+        .slot .mv {
+          margin-top: 3px;
+        }
+      }
+      @media (max-width: 560px) {
+        #tags {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 12px 8px;
+        }
+        #tags.nine {
+          grid-template-columns: repeat(5, minmax(0, 1fr));
+        }
+        .tag .star {
+          width: 24px;
+          height: 24px;
+        }
+        .stats {
+          display: none;
+        }
+        #panel {
+          padding-top: 12px;
+        }
+        #opts {
+          gap: 10px;
+        }
+        #opts fieldset {
+          width: 100%;
+        }
+        .seg span {
+          padding: 0 6px;
+          font-size: 14px;
+        }
+        .go {
+          position: fixed;
+          z-index: 2;
+          left: 16px;
+          right: 16px;
+          bottom: max(14px, env(safe-area-inset-bottom));
+        }
+        #panel {
+          padding-bottom: 96px;
+        }
+        .slot .mv strong {
+          font-size: 13px;
+        }
+        #hint {
+          display: none;
+        }
+        #end .card {
+          grid-template-columns: 1fr;
+          text-align: center;
+        }
+        #end canvas {
+          width: 150px;
+          margin: auto;
+        }
+        .acts,
+        #path {
+          justify-content: center;
+        }
+        .mid .round {
+          padding: 0 9px;
+        }
+        .enrow span {
+          display: none;
+        }
+        .en {
+          flex: 1;
+        }
+        h1 {
+          padding-top: 2px;
+          font-size: clamp(30px, 9vw, 50px);
+        }
+        #home header .tools {
+          flex-direction: column;
+        }
+      }
+      @media (max-height: 480px) and (orientation: landscape) {
+        #hud {
+          padding-top: 8px;
+        }
+        .hp {
+          height: 20px;
+        }
+        #clock {
+          font-size: 26px;
+          padding: 3px 8px;
+        }
+        #pad button {
+          height: 50px;
+          background: rgba(13, 44, 54, 0.6);
+        }
+        #pad .mvs {
+          grid-template-columns: repeat(2, 64px);
+        }
+        #pad .hit {
+          grid-template-columns: repeat(2, 76px);
+        }
+        #banner {
+          inset: 22% 0 auto;
+          font-size: 56px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="app">
+      <canvas id="cv" tabindex="-1" role="img" aria-label="Two cartoon pets on a giant bench"></canvas>
+
+      <section id="home" aria-label="Choose fighters">
+        <header>
+          <h1>Benchmark brawl</h1>
+          <div class="tools">
+            <button class="round" id="how">How to play</button
+            ><button class="round" id="snd0" aria-pressed="false">Sound on</button>
+          </div>
+        </header>
+        <div></div>
+        <div id="panel">
+          <div id="pickers">
+            <button class="slot" id="slot0" style="--c: var(--leaf)"></button>
+            <div id="tags" role="group" aria-label="Pets"></div>
+            <button class="slot" id="slot1" style="--c: var(--sky)"></button>
+          </div>
+          <div id="opts"></div>
+          <p class="note">
+            A parody for fun. No company here made it or approved it. The pets are original drawings, not official logos
+            or mascots. It was built with Claude, one of the models in the game, and computer-against-computer test
+            fights were used to keep the pets even.
+            <a href="https://github.com/rahultej156/benchmark-brawl">See the code on GitHub</a>.
+          </p>
+        </div>
+      </section>
+
+      <section id="fight" hidden aria-label="Fight">
+        <div id="hud">
+          <div class="side a" style="--c: var(--leaf)">
+            <div class="nm">
+              <span></span><span class="marks"><i></i><i></i></span>
+            </div>
+            <div class="hp"><i class="lag"></i><i class="now"></i></div>
+            <div class="enrow">
+              <div class="en"><i></i></div>
+              <span>Tokens</span>
+            </div>
+          </div>
+          <div class="mid">
+            <div id="clock">60</div>
+            <button class="round" id="pause">Pause</button>
+          </div>
+          <div class="side b" style="--c: var(--sky)">
+            <div class="nm">
+              <span></span><span class="marks"><i></i><i></i></span>
+            </div>
+            <div class="hp"><i class="lag"></i><i class="now"></i></div>
+            <div class="enrow">
+              <div class="en"><i></i></div>
+              <span>Tokens</span>
+            </div>
+          </div>
+        </div>
+        <div id="banner" aria-live="polite"></div>
+        <div id="hint"></div>
+        <div id="pad" hidden>
+          <div class="mvs">
+            <button data-a="u">Jump</button><button data-a="d">Block</button
+            ><button data-a="l" aria-label="Move left">Left</button
+            ><button data-a="r" aria-label="Move right">Right</button>
+          </div>
+          <div class="hit">
+            <button data-a="spec">Special</button><button data-a="sup">Super</button><button data-a="jab">Jab</button
+            ><button data-a="heavy">Heavy</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="sheet" id="help" hidden role="dialog" aria-modal="true" aria-labelledby="helpT">
+        <div class="card">
+          <h2 id="helpT">How to play</h2>
+          <p>Win two rounds. Empty the other pet’s health bar, or have more health when the clock stops.</p>
+          <table class="keys-only">
+            <tr>
+              <th>Move</th>
+              <th>Player 1</th>
+              <th>Player 2</th>
+            </tr>
+            <tr>
+              <td>Walk (tap twice to dash)</td>
+              <td><kbd>A</kbd> <kbd>D</kbd></td>
+              <td><kbd>←</kbd> <kbd>→</kbd></td>
+            </tr>
+            <tr>
+              <td>Jump</td>
+              <td><kbd>W</kbd></td>
+              <td><kbd>↑</kbd></td>
+            </tr>
+            <tr>
+              <td>Block</td>
+              <td><kbd>S</kbd></td>
+              <td><kbd>↓</kbd></td>
+            </tr>
+            <tr>
+              <td>Jab, fast and small</td>
+              <td><kbd>F</kbd></td>
+              <td><kbd>J</kbd></td>
+            </tr>
+            <tr>
+              <td>Heavy, slow and big</td>
+              <td><kbd>G</kbd></td>
+              <td><kbd>K</kbd></td>
+            </tr>
+            <tr>
+              <td>Special, costs 30 tokens</td>
+              <td><kbd>H</kbd></td>
+              <td><kbd>L</kbd></td>
+            </tr>
+            <tr>
+              <td>Super, needs a full bar</td>
+              <td><kbd>T</kbd></td>
+              <td><kbd>I</kbd></td>
+            </tr>
+          </table>
+          <ul>
+            <li>With one player, both sets of keys work.</li>
+            <li>Tokens are your energy. You gain them by hitting and by being hit.</li>
+            <li>If a hit lands, press the next attack at once: jab, jab, heavy, special.</li>
+            <li>
+              Blocking stops most damage, but block too much and you get jailbroken: you cannot move for a moment.
+            </li>
+            <li>Win a tournament to unlock the boss, Barra Cuda. Barra Cuda is stronger on purpose.</li>
+            <li>Pick up a falling GPU for tokens and a bandage for health.</li>
+          </ul>
+          <div class="acts"><button class="main" id="helpX">Got it</button></div>
+        </div>
+      </section>
+
+      <section class="sheet" id="paused" hidden role="dialog" aria-modal="true" aria-labelledby="pauseT">
+        <div class="card">
+          <h2 id="pauseT">Paused</h2>
+          <div class="acts">
+            <button class="main" id="resume">Keep fighting</button><button id="how2">How to play</button
+            ><button id="snd1" aria-pressed="false">Sound on</button><button id="quit">Choose fighters</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="sheet" id="end" hidden role="dialog" aria-modal="true" aria-labelledby="endT">
+        <div class="card">
+          <canvas id="endC" width="380" height="380"></canvas>
+          <div>
+            <h2 id="endT"></h2>
+            <p id="endQ"></p>
+            <div id="path"></div>
+            <div class="acts"><button class="main" id="again"></button><button id="back">Choose fighters</button></div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script src="art.js"></script>
+    <script src="stages.js"></script>
+    <script src="sound.js"></script>
+    <script src="rules.js"></script>
+    <script src="game.js"></script>
+  </body>
+</html>
